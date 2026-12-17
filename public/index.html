@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RateMyHouse (Public Demo) — Libro degli Ospiti</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="p-3 sm:p-6 pb-20">
+
+  <!-- Floating Menu Button -->
+  <button id="sidebar-toggle-btn" onclick="toggleSidebar(true)" aria-label="Apri menu sezioni" class="fixed top-4 left-4 z-40 flex items-center gap-2 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-md border border-slate-200/80 text-slate-700 hover:text-amber-600 hover:bg-amber-50/70 hover:shadow-lg active:scale-95 transition-all group">
+    <svg class="w-5 h-5 text-slate-700 group-hover:text-amber-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+    <span class="text-xs font-bold uppercase tracking-wider text-slate-700 group-hover:text-amber-600 hidden sm:inline">Menu</span>
+  </button>
+
+  <!-- Sidebar Backdrop Overlay -->
+  <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300 ease-in-out"></div>
+
+  <!-- Collapsible Left Sidebar -->
+  <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white/95 backdrop-blur-xl border-r border-slate-200/90 shadow-2xl z-50 -translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-amber-500 text-white rounded-xl shadow-md flex items-center justify-center text-xl shrink-0">
+          🏡
+        </div>
+        <div class="min-w-0">
+          <h2 id="sidebar-house-name" class="font-extrabold text-slate-800 text-base leading-tight truncate">RateMyHouse</h2>
+          <p class="text-xs text-amber-600 font-semibold">Public Minimal Demo</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" aria-label="Chiudi menu" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="px-5 pt-4 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+      Sezioni Demo
+    </div>
+    <nav class="p-3 space-y-2 flex-1 overflow-y-auto">
+      <button onclick="switchTab('tab-wall'); toggleSidebar(false);" id="nav-tab-wall" class="tab-btn w-full px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 bg-amber-500 text-white shadow-sm flex items-center gap-3 text-left">
+        <span class="tab-btn-icon text-2xl">📖</span>
+        <div class="flex flex-col">
+          <span class="tab-btn-title font-bold">Bacheca Ricordi</span>
+          <span class="tab-btn-subtitle text-xs text-amber-100 font-normal">Recensioni mock e statistiche</span>
+        </div>
+      </button>
+
+      <button onclick="switchTab('tab-review'); toggleSidebar(false);" id="nav-tab-review" class="tab-btn w-full px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-3 text-left">
+        <span class="tab-btn-icon text-2xl">✍️</span>
+        <div class="flex flex-col">
+          <span class="tab-btn-title font-bold">Recensione</span>
+          <span class="tab-btn-subtitle text-xs text-slate-400 font-normal">Simulazione invio in memoria</span>
+        </div>
+      </button>
+
+      <button onclick="switchTab('tab-wishlist'); toggleSidebar(false);" id="nav-tab-wishlist" class="tab-btn w-full px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-3 text-left">
+        <span class="tab-btn-icon text-2xl">🎁</span>
+        <div class="flex flex-col">
+          <span class="tab-btn-title font-bold">Wishlist Casa</span>
+          <span class="tab-btn-subtitle text-xs text-slate-400 font-normal">Votazioni demo senza pagamenti</span>
+        </div>
+      </button>
+
+      <button onclick="switchTab('tab-qr'); toggleSidebar(false);" id="nav-tab-qr" class="tab-btn w-full px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center gap-3 text-left">
+        <span class="tab-btn-icon text-2xl">📱</span>
+        <div class="flex flex-col">
+          <span class="tab-btn-title font-bold">QR Ospitalità</span>
+          <span class="tab-btn-subtitle text-xs text-slate-400 font-normal">Anteprima cartello stampabile</span>
+        </div>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+      <p class="text-[11px] text-slate-500 text-center leading-relaxed">
+        Demo pubblica minimale: DB reale, upload file, Admin Panel e pagamenti sono disabilitati.
+      </p>
+    </div>
+  </aside>
+
+  <div class="max-w-3xl mx-auto">
+    <!-- Header -->
+    <header class="text-center my-6 pt-10 sm:pt-4">
+      <div class="inline-flex items-center justify-center w-16 h-16 bg-amber-500 text-white rounded-2xl shadow-lg mb-3 transform hover:rotate-6 transition-transform">
+        <span class="text-3xl">🏡</span>
+      </div>
+      <div class="flex items-center justify-center gap-2 flex-wrap">
+        <h1 id="header-house-name" class="text-3xl sm:text-4xl font-extrabold text-slate-800 tracking-tight">
+          Casa Demo Ospitalità 🏡
+        </h1>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+          Public Demo
+        </span>
+      </div>
+      <p id="header-tagline" class="text-slate-600 text-sm sm:text-base mt-1 font-medium">
+        Demo pubblica minimale — esplora la bacheca ricordi, il form a stelle e la wishlist!
+      </p>
+
+      <!-- Demo Notice Banner + Quick Tab Bar -->
+      <div class="mt-4 bg-white/80 border border-amber-200/80 rounded-2xl px-4 py-3 text-xs text-slate-600 shadow-xs">
+        ℹ️ <strong>Modalità Demo Portfolio:</strong> dati simulati solo in memoria. Upload file/foto, gateway di pagamento, autenticazione QR e pannello admin sono intenzionalmente rimossi.
+      </div>
+
+      <div class="mt-4 inline-flex flex-wrap justify-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+        <button onclick="switchTab('tab-wall')" id="quick-tab-wall" class="quick-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white transition-all">📖 Bacheca</button>
+        <button onclick="switchTab('tab-review')" id="quick-tab-review" class="quick-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all">✍️ Recensione</button>
+        <button onclick="switchTab('tab-wishlist')" id="quick-tab-wishlist" class="quick-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all">🎁 Wishlist</button>
+        <button onclick="switchTab('tab-qr')" id="quick-tab-qr" class="quick-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all">📱 QR Demo</button>
+      </div>
+    </header>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-semibold transition-all duration-300"></div>
+
+    <!-- ============================================== -->
+    <!-- TAB 1: BACHECA RICORDI & RECENSIONI (DEFAULT) -->
+    <!-- ============================================== -->
+    <section id="tab-wall" class="tab-content active">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm text-center">
+          <p class="text-xs text-slate-500 font-semibold uppercase">Valutazione Media</p>
+          <p id="stat-avg" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">-- ★</p>
+          <p class="text-[11px] text-slate-400">su 5 stelle</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm text-center">
+          <p class="text-xs text-slate-500 font-semibold uppercase">Recensioni Demo</p>
+          <p id="stat-count" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">0</p>
+          <p class="text-[11px] text-slate-400">dati mock in memoria</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm text-center">
+          <p class="text-xs text-slate-500 font-semibold uppercase">Voti Wishlist</p>
+          <p id="stat-votes" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-400">preferenze espresse</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <h3 class="text-lg font-bold text-slate-800">Recensioni degli Ospiti (Mock)</h3>
+        <div class="flex gap-1.5 bg-white p-1 rounded-xl border border-slate-200 text-xs">
+          <button onclick="filterReviews('all')" id="filter-all" class="px-3 py-1 rounded-lg font-semibold bg-amber-500 text-white">Tutte</button>
+          <button onclick="filterReviews('top')" id="filter-top" class="px-3 py-1 rounded-lg font-semibold text-slate-600 hover:bg-slate-100">Top 5★</button>
+        </div>
+      </div>
+
+      <div id="reviews-list" class="space-y-4">
+        <div class="text-center py-12 text-slate-400">
+          <p class="text-4xl mb-2">⏳</p>
+          <p>Caricamento recensioni demo...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 2: FORM RECENSIONE (DEMO IN-MEMORY) -->
+    <!-- ============================================== -->
+    <section id="tab-review" class="tab-content">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/70">
+        <div class="border-b border-slate-100 pb-4 mb-6">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>✍️</span> <span>Demo Interattiva Recensione</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">
+            Lascia un ricordo del soggiorno
+          </h2>
+          <p class="text-slate-500 text-sm mt-1">
+            Compila i voti a stelle e prova l'invio simulato in memoria (senza salvataggio persistente né upload di file).
+          </p>
+        </div>
+
+        <form id="review-form" onsubmit="handleReviewSubmit(event)">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                Il tuo Nome / Nickname <span class="text-amber-500">*</span>
+              </label>
+              <input type="text" id="guest_name" name="guest_name" required placeholder="Es. Marco, Sara, Famiglia Rossi..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all text-sm font-medium">
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Data o Periodo <span class="text-amber-500">*</span>
+                </label>
+                <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold">
+                  <button type="button" id="date-mode-day-btn" onclick="setStayDateMode('day')" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition-all">☀️ Giorno</button>
+                  <button type="button" id="date-mode-night-btn" onclick="setStayDateMode('night')" class="px-2 py-0.5 rounded-md bg-white text-slate-800 shadow-xs transition-all">🌙 1 Notte</button>
+                  <button type="button" id="date-mode-period-btn" onclick="setStayDateMode('period')" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition-all">🗓️ Più notti</button>
+                </div>
+              </div>
+              <input type="hidden" id="stay_type" name="stay_type" value="night">
+
+              <div id="date-single-container">
+                <input type="date" id="stay_date" name="stay_date" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all text-sm">
+              </div>
+
+              <div id="date-period-container" class="hidden grid grid-cols-2 gap-2">
+                <input type="date" id="stay_date_start" name="stay_date_start" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-xs sm:text-sm">
+                <input type="date" id="stay_date_end" name="stay_date_end" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 text-xs sm:text-sm">
+              </div>
+            </div>
+          </div>
+
+          <!-- Star Ratings -->
+          <div class="bg-gradient-to-br from-amber-50/80 via-orange-50/50 to-amber-100/40 border border-amber-200/80 rounded-2xl p-5 sm:p-6 mb-6">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-amber-200/60 flex-wrap gap-2">
+              <h3 class="text-base font-extrabold text-amber-950">⭐ Valuta l'esperienza in casa:</h3>
+              <span id="overall-badge" class="bg-amber-500 text-white text-xs px-3 py-1.5 rounded-full font-extrabold">Media: 5.0 ★</span>
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-white/80 p-3 rounded-xl border border-amber-100">
+                <div>
+                  <span class="text-sm font-bold text-slate-800 block">💛 Accoglienza & Ospitalità</span>
+                  <span class="text-[11px] text-slate-500">Calore dell'accoglienza e disponibilità</span>
+                </div>
+                <div class="star-rating">
+                  <input type="radio" id="h-5" name="rating_hospitality" value="5" checked><label for="h-5">★</label>
+                  <input type="radio" id="h-4" name="rating_hospitality" value="4"><label for="h-4">★</label>
+                  <input type="radio" id="h-3" name="rating_hospitality" value="3"><label for="h-3">★</label>
+                  <input type="radio" id="h-2" name="rating_hospitality" value="2"><label for="h-2">★</label>
+                  <input type="radio" id="h-1" name="rating_hospitality" value="1"><label for="h-1">★</label>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-white/80 p-3 rounded-xl border border-amber-100">
+                <div>
+                  <span class="text-sm font-bold text-slate-800 block">🛏️ Pulizia & Comfort</span>
+                  <span class="text-[11px] text-slate-500">Ordine degli spazi e comodità del riposo</span>
+                </div>
+                <div class="star-rating">
+                  <input type="radio" id="c-5" name="rating_cleanliness" value="5" checked><label for="c-5">★</label>
+                  <input type="radio" id="c-4" name="rating_cleanliness" value="4"><label for="c-4">★</label>
+                  <input type="radio" id="c-3" name="rating_cleanliness" value="3"><label for="c-3">★</label>
+                  <input type="radio" id="c-2" name="rating_cleanliness" value="2"><label for="c-2">★</label>
+                  <input type="radio" id="c-1" name="rating_cleanliness" value="1"><label for="c-1">★</label>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-white/80 p-3 rounded-xl border border-amber-100">
+                <div>
+                  <span class="text-sm font-bold text-slate-800 block">🎉 Esperienza & Compagnia</span>
+                  <span class="text-[11px] text-slate-500">Serate, giochi e momenti condivisi</span>
+                </div>
+                <div class="star-rating">
+                  <input type="radio" id="e-5" name="rating_experience" value="5" checked><label for="e-5">★</label>
+                  <input type="radio" id="e-4" name="rating_experience" value="4"><label for="e-4">★</label>
+                  <input type="radio" id="e-3" name="rating_experience" value="3"><label for="e-3">★</label>
+                  <input type="radio" id="e-2" name="rating_experience" value="2"><label for="e-2">★</label>
+                  <input type="radio" id="e-1" name="rating_experience" value="1"><label for="e-1">★</label>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-white/80 p-3 rounded-xl border border-amber-100">
+                <div>
+                  <span class="text-sm font-bold text-slate-800 block">🍳 Cucina & Colazione</span>
+                  <span class="text-[11px] text-slate-500">Cene improvvisate e caffè del mattino</span>
+                </div>
+                <div class="star-rating">
+                  <input type="radio" id="k-5" name="rating_kitchen" value="5" checked><label for="k-5">★</label>
+                  <input type="radio" id="k-4" name="rating_kitchen" value="4"><label for="k-4">★</label>
+                  <input type="radio" id="k-3" name="rating_kitchen" value="3"><label for="k-3">★</label>
+                  <input type="radio" id="k-2" name="rating_kitchen" value="2"><label for="k-2">★</label>
+                  <input type="radio" id="k-1" name="rating_kitchen" value="1"><label for="k-1">★</label>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-white/80 p-3 rounded-xl border border-amber-100">
+                <div>
+                  <span class="text-sm font-bold text-slate-800 block">✨ Atmosfera della Casa</span>
+                  <span class="text-[11px] text-slate-500">Energia generale dell'ambiente</span>
+                </div>
+                <div class="star-rating">
+                  <input type="radio" id="a-5" name="rating_atmosphere" value="5" checked><label for="a-5">★</label>
+                  <input type="radio" id="a-4" name="rating_atmosphere" value="4"><label for="a-4">★</label>
+                  <input type="radio" id="a-3" name="rating_atmosphere" value="3"><label for="a-3">★</label>
+                  <input type="radio" id="a-2" name="rating_atmosphere" value="2"><label for="a-2">★</label>
+                  <input type="radio" id="a-1" name="rating_atmosphere" value="1"><label for="a-1">★</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guided Text Questions -->
+          <div class="space-y-4 mb-6">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                💬 Cosa ti è piaciuto di più? <span class="text-amber-500">*</span>
+              </label>
+              <textarea id="best_highlight" name="best_highlight" rows="3" required placeholder="Il momento più bello del soggiorno, un aneddoto divertente..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all text-sm"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                💡 Consigli per migliorare (facoltativo)
+              </label>
+              <input type="text" id="advice_improvement" name="advice_improvement" placeholder="Un piccolo suggerimento per i prossimi ospiti..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all text-sm">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+                🗳️ Vota un oggetto della Wishlist (facoltativo)
+              </label>
+              <select id="voted_item_select" name="voted_item_id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                <option value="">-- Nessun voto --</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-4 px-6 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold rounded-2xl shadow-lg shadow-amber-500/25 transition-all flex items-center justify-center gap-2 text-base">
+            <span>Invia Recensione (Demo in memoria)</span>
+            <span>🚀</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 3: WISHLIST CASA (VOTI DEMO, NO PAGAMENTI) -->
+    <!-- ============================================== -->
+    <section id="tab-wishlist" class="tab-content">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/70 mb-6">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold shrink-0">
+            🎁
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">Wishlist della Casa (Demo Voti)</h2>
+            <p class="text-slate-500 text-xs sm:text-sm">Vota gli oggetti desiderati in memoria. La sezione pagamenti è disabilitata in questa demo pubblica.</p>
+          </div>
+        </div>
+
+        <!-- Top Voted Banner -->
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-2xl p-5 mb-6 shadow-md">
+          <p class="text-emerald-100 font-bold uppercase tracking-wider text-[10px]">👑 Oggetto in testa ai voti:</p>
+          <p id="fund-top-item-title" class="font-bold text-white text-lg mt-0.5">Caricamento...</p>
+          <p id="fund-top-item-votes" class="text-xs text-emerald-100 mt-1">0 voti</p>
+        </div>
+
+        <div class="mt-6 mb-3 flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">🗳️ Oggetti in Votazione</h3>
+          <span id="active-items-count-badge" class="text-xs bg-slate-100 text-slate-600 font-bold px-2.5 py-0.5 rounded-full"></span>
+        </div>
+
+        <div id="wishlist-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+        <div class="mt-10 pt-8 border-t border-slate-200/80">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="text-xl">✅</span>
+            <h3 class="text-base sm:text-lg font-bold text-slate-800">Articoli Completati (Mock)</h3>
+            <span id="purchased-items-count-badge" class="text-xs bg-emerald-100 text-emerald-800 font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="purchased-wishlist-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TAB 4: QR CODE DEMO PREVIEW -->
+    <!-- ============================================== -->
+    <section id="tab-qr" class="tab-content">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/70 text-center">
+        <div class="w-16 h-16 bg-slate-100 text-slate-700 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3">
+          📱
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800">QR Code Ospitalità (Demo)</h2>
+        <p class="text-slate-500 text-sm max-w-md mx-auto mt-1 mb-6">
+          Anteprima dimostrativa del QR Code statico (senza token di accesso privati o rilevamento rete locale).
+        </p>
+
+        <div class="inline-block p-4 bg-white rounded-3xl shadow-md border-2 border-slate-100 mb-6">
+          <img src="/api/qr" alt="QR Code Demo RateMyHouse" class="w-56 h-56 mx-auto rounded-xl object-contain">
+        </div>
+
+        <div class="flex justify-center">
+          <a href="/print-qr.html" target="_blank" class="px-5 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition-colors inline-flex items-center gap-2">
+            <span>🖨️</span> <span>Apri Anteprima Cartello Stampabile</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

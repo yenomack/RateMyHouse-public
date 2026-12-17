@@ -1,0 +1,98 @@
+/* RateMyHouse Public Demo — Custom Styles */
+:root {
+  --primary: #f59e0b;
+  --primary-hover: #d97706;
+  --slate-900: #0f172a;
+  --slate-800: #1e293b;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-100: #f1f5f9;
+  --slate-50: #f8fafc;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  background: linear-gradient(135deg, #fefce8 0%, #fff7ed 50%, #f0fdf4 100%);
+  min-height: 100vh;
+  color: var(--slate-800);
+}
+
+/* Star rating interactive widget */
+.star-rating {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: 0.25rem;
+}
+
+.star-rating input {
+  display: none;
+}
+
+.star-rating label {
+  cursor: pointer;
+  font-size: 1.75rem;
+  color: #cbd5e1;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input:checked ~ label {
+  color: #f59e0b;
+}
+
+.star-rating label:active {
+  transform: scale(1.25);
+}
+
+/* Smooth Tab transitions */
+.tab-content {
+  display: none;
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#sidebar {
+  will-change: transform;
+  box-shadow: 4px 0 24px -2px rgba(0, 0, 0, 0.12), 2px 0 8px -2px rgba(0, 0, 0, 0.08);
+}
+
+#sidebar-overlay {
+  will-change: opacity;
+}
+
+.tab-btn {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tab-btn:active {
+  transform: scale(0.98);
+}
+
+/* Print styles for QR card */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-card {
+    box-shadow: none !important;
+    border: 2px solid #000 !important;
+    width: 100% !important;
+    max-width: 600px !important;
+    margin: 0 auto !important;
+    page-break-inside: avoid;
+  }
+}

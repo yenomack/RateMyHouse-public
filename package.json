@@ -1,0 +1,22 @@
+{
+  "name": "ratemyhouse-public-demo",
+  "version": "1.0.0",
+  "description": "RateMyHouse — Public minimal portfolio demo (mocked in-memory guestbook & wishlist UI)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "keywords": [
+    "ratemyhouse",
+    "guestbook",
+    "qr-code",
+    "demo",
+    "portfolio"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}
